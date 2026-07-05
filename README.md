@@ -154,18 +154,18 @@ set [ find default-name=wifi2 ] configuration=cfg2 configuration.mode=ap disable
 |---|---|---|
 | `vlan32-private-pool` | `172.31.62.2 – 172.31.62.62` | `vlan32-private` |
 | `vlan35-public-pool` | `172.31.62.66 – 172.31.62.126` | `vlan35-public` |
-| `dhcp_pool2` | `172.31.62.130 – 172.31.62.190` | `vlan33-server` |
+| `vlan33-server-pool` | `172.31.62.130 – 172.31.62.190` | `vlan33-server` |
 
 ```rsc
 /ip pool
 add name=vlan32-private-pool ranges=172.31.62.2-172.31.62.62
 add name=vlan35-public-pool  ranges=172.31.62.66-172.31.62.126
-add name=dhcp_pool2          ranges=172.31.62.130-172.31.62.190
+add name=vlan33-server-pool          ranges=172.31.62.130-172.31.62.190
 
 /ip dhcp-server
 add name=dhcp-vlan32-private address-pool=vlan32-private-pool interface=vlan32-private
 add name=dhcp-vlan35-public  address-pool=vlan35-public-pool  interface=vlan35-public
-add name=dhcp-vlan33-server  address-pool=dhcp_pool2          interface=vlan33-server
+add name=dhcp-vlan33-server  address-pool=vlan33-server-pool          interface=vlan33-server
 
 /ip dhcp-server network
 add address=172.31.62.0/26   gateway=172.31.62.1   dns-server=10.2.0.1
