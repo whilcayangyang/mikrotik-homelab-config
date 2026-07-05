@@ -120,15 +120,19 @@ Two SSIDs are defined: a WPA3-only network for trusted devices, and a WPA2/WPA3-
 
 ```rsc
 /interface wifi security
-add name="Home-Trusted" authentication-types=wpa3-psk encryption=ccmp,gcmp disabled=no
-add name="Home-Guest"   authentication-types=wpa2-psk,wpa3-psk encryption=ccmp,gcmp disabled=no
+add name="Home-Trusted" authentication-types=wpa3-psk encryption=ccmp,gcmp \
+    management-protection=required management-encryption=gmac-256 wps=disable disabled=no
+add name="Home-Guest"   authentication-types=wpa2-psk,wpa3-psk encryption=ccmp,gcmp \
+    wps=disable disabled=no
 
 /interface wifi configuration
 add name=cfg1 mode=ap ssid="Home-Trusted" security="Home-Trusted" \
+    datapath.client-isolation=yes \
     channel.band=5ghz-ax channel.frequency=5785 channel.width=20/40/80mhz \
     channel.skip-dfs-channels=disabled country=<your-country> max-clients=8 disabled=no
 add name=cfg2 mode=ap ssid="Home-Guest" security="Home-Guest" \
-    channel.band=2ghz-ax channel.frequency=2467 channel.width=20mhz \
+    datapath.client-isolation=yes \
+    channel.band=2ghz-ax channel.frequency=2437,2462 channel.width=20mhz \
     channel.skip-dfs-channels=10min-cac country=<your-country> max-clients=12 disabled=no
 
 /interface wifi
@@ -137,6 +141,8 @@ set [ find default-name=wifi2 ] configuration=cfg2 configuration.mode=ap disable
 ```
 
 > **Warning:** Use WPA3-only (`wpa3-psk`) wherever every client supports it. Only fall back to mixed WPA2/WPA3 for a legacy-device SSID, and put that SSID on an isolated/untrusted VLAN (as done here with `vlan35-public`) so a downgrade attack on the weaker network doesn't expose the trusted tier.
+
+> **Note:** `management-protection=required` (PMF/802.11w, mandatory under WPA3) and `wps=disable` should be set on every SSID — WPS is a well-known brute-force vector regardless of the underlying authentication type. `datapath.client-isolation=yes` blocks client-to-client traffic within each SSID, which matters most on the guest network but costs nothing on the trusted one either. `cfg2`'s `channel.frequency=2437,2462` gives RouterOS a list of allowed 2.4GHz channels to auto-select from (channels 6 and 11) rather than pinning to one, avoiding manual retuning if a neighbor collides on the same channel.
 
 ---
 
